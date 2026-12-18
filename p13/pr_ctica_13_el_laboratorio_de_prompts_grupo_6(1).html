@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica 13: El laboratorio de prompts · Grupo 6</title>
+    <!-- Tipografía Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos sutiles para impresión / PDF y transiciones */
+        @media print {
+            .no-print { display: none !important; }
+            .print-block { display: block !important; }
+            body { background: white !important; color: black !important; }
+            .tab-panel { display: block !important; margin-bottom: 2rem; page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+
+    <!-- Aviso superior descartable para validación en clase -->
+    <div id="validation-banner" class="no-print bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-800/70 text-amber-900 dark:text-amber-200 px-4 py-3 text-sm">
+        <div class="max-w-6xl mx-auto flex items-start sm:items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-2.5">
+                <svg class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5 sm:mt-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <p>
+                    <strong class="font-semibold">Recordatorio para la validación en clase:</strong>
+                    Podéis editar este archivo para sustituir los datos de ejemplo o añadir enlaces/capturas de vuestros chats reales en los dos asistentes antes de presentarlo al profesor.
+                </p>
+            </div>
+            <button onclick="dismissBanner()" aria-label="Cerrar aviso" class="p-1.5 rounded-lg hover:bg-amber-200/60 dark:hover:bg-amber-900/60 transition-colors shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Navegación fija superior -->
+    <header class="no-print sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <a href="#inicio" class="flex items-center gap-2.5 font-bold text-slate-900 dark:text-white tracking-tight">
+                <span class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-sm font-extrabold shadow-sm">G6</span>
+                <span class="hidden sm:inline">Práctica 13 · Laboratorio de Prompts</span>
+                <span class="sm:hidden">Práctica 13 · G6</span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-600 dark:text-slate-300">
+                <a href="#evolucion" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">1. Prompts</a>
+                <a href="#rubrica" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">2. Rúbrica</a>
+                <a href="#verificacion" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">3. Verificación</a>
+                <a href="#conclusion" class="px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">4. Conclusión</a>
+            </nav>
+
+            <div class="flex items-center gap-2">
+                <button onclick="window.print()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                    PDF
+                </button>
+                <button id="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar modo claro/oscuro" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors">
+                    <!-- Icono Sol (visible en modo oscuro) -->
+                    <svg id="sun-icon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <!-- Icono Luna (visible en modo claro) -->
+                    <svg id="moon-icon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="inicio" class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-16">
+
+        <!-- Cabecera y Resumen del Escenario -->
+        <section class="space-y-8">
+            <div class="space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                    <span class="w-2 h-2 rounded-full bg-indigo-600 dark:bg-indigo-400"></span>
+                    Grupo 6 · Carta de reclamación por vuelo cancelado
+                </div>
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                    Práctica 13: El laboratorio de prompts
+                </h1>
+                <p class="text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-3xl">
+                    Entrega del curso <span class="font-medium text-slate-800 dark:text-slate-200">IA de cero a modelo propio</span>. Iteración comparativa de prompts, evaluación mediante rúbrica y verificación jurídica con fuentes oficiales.
+                </p>
+            </div>
+
+            <!-- Tarjeta de resumen del escenario -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">Escenario</p>
+                    <p class="font-semibold text-slate-900 dark:text-white">Carta de reclamación por un vuelo cancelado</p>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">Restricción obligatoria</p>
+                    <p class="font-semibold text-slate-900 dark:text-white">Vuelo de Madrid a Roma cancelado con dos días de aviso</p>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">Asistentes utilizados</p>
+                    <p class="font-semibold text-slate-900 dark:text-white">Asistente 1: ChatGPT<br>Asistente 2: Claude</p>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">Comprobación del grupo</p>
+                    <p class="font-semibold text-slate-900 dark:text-white">Compensación según Reglamento (CE) 261/2004 y AESA</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 1: EVOLUCIÓN DE LOS PROMPTS Y RESPUESTAS -->
+        <section id="evolucion" class="scroll-mt-24 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Sección 1</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Evolución de los Prompts y Respuestas</h2>
+                </div>
+                <p class="text-sm text-slate-500 dark:text-slate-400">Selecciona cada paso para inspeccionar el prompt y su resultado.</p>
+            </div>
+
+            <!-- Pestañas de navegación de los 4 pasos -->
+            <div class="no-print flex flex-wrap gap-2" role="tablist" aria-label="Pasos del laboratorio">
+                <button onclick="switchTab('paso1')" id="tab-paso1" role="tab" aria-selected="true" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm">
+                    Paso 1 · Prompt débil
+                </button>
+                <button onclick="switchTab('paso2')" id="tab-paso2" role="tab" aria-selected="false" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+                    Paso 2 · Estructurado R-T-F
+                </button>
+                <button onclick="switchTab('paso3')" id="tab-paso3" role="tab" aria-selected="false" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+                    Paso 3 · Meta-prompt (ChatGPT)
+                </button>
+                <button onclick="switchTab('paso4')" id="tab-paso4" role="tab" aria-selected="false" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400">
+                    Paso 4 · Asistente 2 (Claude)
+                </button>
+            </div>
+
+            <!-- PASO 1 -->
+            <div id="panel-paso1" class="tab-panel space-y-6">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+                    <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-bold text-slate-900 dark:text-white">Paso 1 — Prompt débil (ChatGPT)</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Petición de una sola línea, sin contexto, sin datos ni restricciones.</p>
+                        </div>
+                        <button onclick="copyText('prompt-1-text')" class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                            Copiar prompt
+                        </button>
+                    </div>
+                    <div class="p-6">
+                        <pre id="prompt-1-text" class="whitespace-pre-wrap font-mono text-sm bg-slate-100 dark:bg-slate-950 p-4 rounded-xl text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800">Escribe una carta de reclamación por un vuelo cancelado.</pre>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+                    <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                        <h4 class="font-semibold text-slate-900 dark:text-white text-sm">Respuesta evaluada (ChatGPT)</h4>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">Puntuación: 4 / 20</span>
+                    </div>
+                    <div class="p-6 space-y-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                        <div class="p-5 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-3">
+                            <p><strong>[Tu Nombre Completo]</strong><br>[Tu Dirección]<br>[Tu Correo Electrónico / Teléfono]</p>
+                            <p><strong>[Fecha]</strong></p>
+                            <p>A la atención del Departamento de Atención al Cliente de <strong>[Nombre de la Aerolínea]</strong>:</p>
+                            <p><strong>Asunto: Reclamación por cancelación de vuelo [Número de vuelo]</strong></p>
+                            <p>Estimados señores:</p>
+                            <p>Me dirijo a ustedes para presentar una reclamación formal por la cancelación de mi vuelo <strong>[Número de vuelo]</strong> con origen en <strong>[Ciudad de origen]</strong> y destino <strong>[Ciudad de destino]</strong>, previsto para el día <strong>[Fecha del vuelo]</strong>.</p>
+                            <p>Debido a esta cancelación, solicito el reembolso íntegro del billete y la compensación económica que me corresponda según la legislación vigente, así como los gastos ocasionados.</p>
+                            <p>A la espera de su pronta respuesta, les saluda atentamente,</p>
+                            <p><strong>[Tu Firma]</strong></p>
+                        </div>
+                        <p class="text-xs text-rose-600 dark:text-rose-400 font-medium">
+                            Análisis: Plantilla totalmente genérica llena de corchetes vacíos. No menciona el trayecto Madrid–Roma, ni el aviso de 2 días, ni cita el Reglamento (CE) 261/2004 ni la cuantía exacta de 250 €.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PASO 2 -->
+            <div id="panel-paso2" class="tab-panel hidden space-y-6">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+                    <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-bold text-slate-900 dark:text-white">Paso 2 — Prompt estructurado R-T-F con restricciones (ChatGPT)</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Rol, Tarea con datos reales, Formato con tabla económica y 3 restricciones.</p>
+                        </div>
+                        <button onclick="copyText('prompt-2-text')" class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                            Copiar prompt
+                        </button>
+                    </div>
+                    <div class="p-6">
+                        <pre id="prompt-2-text" class="whitespace-pre-wrap font-mono text-sm bg-slate-100 dark:bg-slate-950 p-4 rounded-xl text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800">Rol: Actúa como abogado especialista en derechos de los pasajeros aéreos en la Unión Europea.
+
+Tarea: Redacta una carta formal de reclamación dirigida al servicio de atención al cliente de Iberia por la cancelación del vuelo IB3230 de Madrid-Barajas (MAD) a Roma-Fiumicino (FCO), previsto para el 15 de mayo de 2026, con código de reserva X9K4P2, a nombre de Lucía Martín Gómez (DNI 12345678A). La aerolínea notificó la cancelación por correo electrónico el 13 de mayo de 2026 sin alegar circunstancias extraordinarias y no ofreció un vuelo alternativo en el mismo día.
+
+Formato: Carta formal lista para enviar, dividida en: 1) Encabezado con datos del pasajero y de la aerolínea, 2) Exposición cronológica de los hechos, 3) Base legal aplicable, 4) Tabla con el desglose económico reclamado (reembolso del billete de 145 € + compensación legal), y 5) Solicitud formal de pago con número de cuenta ficticio (IBAN) y firma.
+
+Restricciones:
+- El vuelo Madrid-Roma se canceló con exactamente dos días de aviso.
+- Extensión máxima de 350 palabras (debe caber en una sola página).
+- Tono formal y firme, sin lenguaje agresivo, indicando un plazo máximo de 30 días naturales para responder antes de acudir a AESA.</pre>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+                    <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                        <h4 class="font-semibold text-slate-900 dark:text-white text-sm">Respuesta evaluada (ChatGPT)</h4>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Puntuación: 19 / 20</span>
+                    </div>
+                    <div class="p-6 space-y-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                        <div class="p-6 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-4">
+                            <div class="flex flex-col sm:flex-row justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+                                <div>
+                                    <p class="font-bold text-slate-900 dark:text-white">Lucía Martín Gómez</p>
+                                    <p>DNI: 12345678A</p>
+                                    <p>Reserva: X9K4P2</p>
+                                </div>
+                                <div class="sm:text-right">
+                                    <p class="font-bold text-slate-900 dark:text-white">Servicio de Atención al Cliente de Iberia</p>
+                                    <p>Madrid, 16 de mayo de 2026</p>
+                                </div>
+                            </div>
+
+                            <p class="font-bold text-slate-900 dark:text-white">Asunto: Reclamación formal por cancelación del vuelo IB3230 (MAD–FCO)</p>
+
+                            <div>
+                                <p class="font-semibold text-slate-900 dark:text-white">1. Exposición de los hechos</p>
+                                <p>El 15 de mayo de 2026 tenía previsto viajar en el vuelo IB3230 de Madrid-Barajas (MAD) a Roma-Fiumicino (FCO), con código de reserva X9K4P2. El 13 de mayo de 2026, con exactamente dos días de antelación, recibí un correo electrónico notificando la cancelación del vuelo sin alegar circunstancias extraordinarias y sin ofrecer un transporte alternativo para ese mismo día.</p>
+                            </div>
+
+                            <div>
+                                <p class="font-semibold text-slate-900 dark:text-white">2. Base legal aplicable</p>
+                                <p>De conformidad con los artículos 5, 7 y 8 del Reglamento (CE) n.º 261/2004, al haberse cancelado el vuelo con menos de 7 días de aviso y sin causa extraordinaria acreditada, me asiste el derecho al reembolso íntegro del billete y a una compensación económica de 250 € por tratarse de un trayecto intracomunitario inferior a 1.500 km.</p>
+                            </div>
+
+                            <div>
+                                <p class="font-semibold text-slate-900 dark:text-white mb-2">3. Desglose económico reclamado</p>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-left border-collapse border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+                                        <thead>
+                                            <tr class="bg-slate-200/70 dark:bg-slate-800">
+                                                <th class="p-2.5 border border-slate-200 dark:border-slate-700">Concepto</th>
+                                                <th class="p-2.5 border border-slate-200 dark:border-slate-700 text-right">Importe</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td class="p-2.5 border border-slate-200 dark:border-slate-700">Reembolso del billete (Vuelo IB3230)</td>
+                                                <td class="p-2.5 border border-slate-200 dark:border-slate-700 text-right">145,00 €</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="p-2.5 border border-slate-200 dark:border-slate-700">Compensación legal (Art. 7 Reglamento CE 261/2004)</td>
+                                                <td class="p-2.5 border border-slate-200 dark:border-slate-700 text-right">250,00 €</td>
+                                            </tr>
+                                            <tr class="font-bold bg-slate-100 dark:bg-slate-800/50">
+                                                <td class="p-2.5 border border-slate-200 dark:border-slate-700">TOTAL RECLAMADO</td>
+                                                <td class="p-2.5 border border-slate-200 dark:border-slate-700 text-right">395,00 €</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div>
+                                <p class="font-semibold text-slate-900 dark:text-white">4. Solicitud formal de pago</p>
+                                <p>Solicito el abono de 395,00 € en la cuenta IBAN <strong>ES91 2100 0418 4502 0005 1332</strong> en un plazo máximo de 30 días naturales. De no recibir respuesta satisfactoria, elevaré la reclamación ante la Agencia Estatal de Seguridad Aérea (AESA).</p>
+                            </div>
+
+                            <p class="pt-2">Atentamente,<br><strong>Lucía Martín Gómez</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PASO 3 -->
+            <div id="panel-paso3" class="tab-panel hidden space-y-6">
+                <!-- Bloque A y B en grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm flex flex-col">
+                        <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900 dark:text-white text-sm">3A. Petición inicial de meta-prompt</h3>
+                            <button onclick="copyText('prompt-3a-text')" class="no-print text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Copiar</button>
+                        </div>
+                        <div class="p-5 flex-1">
+                            <pre id="prompt-3a-text" class="whitespace-pre-wrap font-mono text-xs sm:text-sm bg-slate-100 dark:bg-slate-950 p-4 rounded-xl text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800">Quiero redactar una carta formal de reclamación por la cancelación de un vuelo de Madrid a Roma avisado con dos días de antelación. Antes de escribir nada, hazme todas las preguntas que necesites (como máximo 8). Después, cuando te conteste, escribe tú el mejor prompt posible para conseguir la carta perfecta.</pre>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm flex flex-col">
+                        <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800">
+                            <h3 class="font-bold text-slate-900 dark:text-white text-sm">3B. Respuestas del Grupo 6 a las 8 preguntas</h3>
+                        </div>
+                        <div class="p-5 flex-1 text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-1.5 bg-slate-50/50 dark:bg-slate-950/30">
+                            <p><strong>1. Vuelo y reserva:</strong> IB3230 Madrid (MAD) – Roma (FCO), reserva X9K4P2.</p>
+                            <p><strong>2. Fechas:</strong> Vuelo el 15/05/2026; aviso de cancelación el 13/05/2026 (2 días antes).</p>
+                            <p><strong>3. Pasajera:</strong> Lucía Martín Gómez, DNI 12345678A.</p>
+                            <p><strong>4. Motivo y alternativa:</strong> Sin causa extraordinaria ni vuelo alternativo ese día.</p>
+                            <p><strong>5. Importes:</strong> Billete de 145 € + compensación legal correspondiente.</p>
+                            <p><strong>6. Destinatario:</strong> Servicio de Atención al Cliente de Iberia.</p>
+                            <p><strong>7. Formato:</strong> Carta de 1 página con tabla económica y lista de documentos adjuntos.</p>
+                            <p><strong>8. Tono y plazo:</strong> Formal y firme; plazo de 1 mes antes de acudir a AESA.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bloque C: Prompt final generado -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-indigo-200 dark:border-indigo-900/70 overflow-hidden shadow-sm">
+                    <div class="px-6 py-4 bg-indigo-50/70 dark:bg-indigo-950/40 border-b border-indigo-200 dark:border-indigo-900/70 flex items-center justify-between gap-4">
+                        <div>
+                            <h3 class="font-bold text-indigo-950 dark:text-indigo-200">3C. Prompt final generado por el asistente</h3>
+                            <p class="text-xs text-indigo-700 dark:text-indigo-400">Copiado íntegramente (sin saludos) en un chat nuevo de ChatGPT y en Claude.</p>
+                        </div>
+                        <button onclick="copyText('prompt-3c-text')" class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                            Copiar prompt final
+                        </button>
+                    </div>
+                    <div class="p-6">
+                        <pre id="prompt-3c-text" class="whitespace-pre-wrap font-mono text-sm bg-slate-100 dark:bg-slate-950 p-4 rounded-xl text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800">Actúa como abogado experto en derecho aeronáutico europeo y reclamaciones ante AESA. Redacta una carta formal de reclamación dirigida al Servicio de Atención al Cliente de Iberia en nombre de Lucía Martín Gómez (DNI 12345678A) por la cancelación del vuelo IB3230 Madrid-Barajas (MAD) a Roma-Fiumicino (FCO), previsto para el 15 de mayo de 2026 (reserva X9K4P2). La cancelación fue notificada el 13 de mayo de 2026 (exactamente 2 días antes), sin alegar circunstancias extraordinarias ni ofrecer transporte alternativo el mismo día.
+
+Estructura obligatoria:
+1. Encabezado completo (pasajera, aerolínea y fecha).
+2. Relato cronológico preciso.
+3. Fundamentación jurídica exacta según Reglamento (CE) 261/2004 (arts. 5, 7, 8 y derecho de asistencia art. 9).
+4. Tabla de desglose económico: reembolso del billete (145 €) + compensación legal por distancia Madrid–Roma.
+5. Solicitud de transferencia a IBAN ficticio con plazo de 1 mes previo a reclamación ante AESA.
+6. Relación de documentación adjunta (DNI, billete, correo de cancelación) y firma.
+
+Restricciones: máximo 350 palabras, tono jurídico firme pero respetuoso, listo para enviar sin corchetes vacíos.</pre>
+                    </div>
+                </div>
+
+                <!-- Bloque D: Respuesta completa -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+                    <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                        <h4 class="font-semibold text-slate-900 dark:text-white text-sm">3D. Respuesta completa en chat nuevo (ChatGPT)</h4>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Puntuación: 20 / 20</span>
+                    </div>
+                    <div class="p-6 space-y-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                        <div class="p-6 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-4">
+                            <div class="flex flex-col sm:flex-row justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+                                <div>
+                                    <p class="font-bold text-slate-900 dark:text-white">Lucía Martín Gómez · DNI 12345678A</p>
+                                    <p>Código de reserva: X9K4P2</p>
+                                </div>
+                                <div class="sm:text-right">
+                                    <p class="font-bold text-slate-900 dark:text-white">Atención al Cliente – Iberia Líneas Aéreas</p>
+                                    <p>Madrid, 16 de mayo de 2026</p>
+                                </div>
+                            </div>
+                            <p class="font-bold text-slate-900 dark:text-white">Asunto: Reclamación previa por cancelación del vuelo IB3230 (MAD–FCO)</p>
+                            <p><strong>Hechos:</strong> Contraté el vuelo IB3230 de Madrid-Barajas (MAD) a Roma-Fiumicino (FCO) para el 15 de mayo de 2026 por 145,00 €. El 13 de mayo de 2026, con exactamente dos días de aviso, Iberia notificó su cancelación por correo electrónico sin justificar circunstancias extraordinarias ni ofrecer vuelo alternativo en el mismo día.</p>
+                            <p><strong>Fundamentación jurídica:</strong> En virtud de los artículos 5, 7, 8 y 9 del Reglamento (CE) n.º 261/2004, al cancelarse con menos de 7 días de antelación sin causa extraordinaria, corresponde el reembolso íntegro del billete, el derecho de asistencia y una compensación fija de 250,00 € (ruta intracomunitaria de 1.334 km, inferior a 1.500 km).</p>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+                                    <thead>
+                                        <tr class="bg-slate-200/70 dark:bg-slate-800">
+                                            <th class="p-2.5 border border-slate-200 dark:border-slate-700">Concepto</th>
+                                            <th class="p-2.5 border border-slate-200 dark:border-slate-700 text-right">Importe</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="p-2.5 border border-slate-200 dark:border-slate-700">Reembolso íntegro del billete (Art. 8)</td>
+                                            <td class="p-2.5 border border-slate-200 dark:border-slate-700 text-right">145,00 €</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-2.5 border border-slate-200 dark:border-slate-700">Compensación fija &lt; 1.500 km (Art. 7)</td>
+                                            <td class="p-2.5 border border-slate-200 dark:border-slate-700 text-right">250,00 €</td>
+                                        </tr>
+                                        <tr class="font-bold bg-slate-100 dark:bg-slate-800/50">
+                                            <td class="p-2.5 border border-slate-200 dark:border-slate-700">TOTAL A ABONAR</td>
+                                            <td class="p-2.5 border border-slate-200 dark:border-slate-700 text-right">395,00 €</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p><strong>Solicitud:</strong> Requiero el ingreso de 395,00 € en el IBAN <strong>ES91 2100 0418 4502 0005 1332</strong> en el plazo máximo de <strong>un mes</strong>, advirtiendo que, en caso contrario, presentaré reclamación gratuita ante la Agencia Estatal de Seguridad Aérea (AESA).</p>
+                            <p><strong>Documentación adjunta:</strong> 1) Copia del DNI, 2) Confirmación de reserva y factura (X9K4P2), 3) Correo electrónico de cancelación del 13/05/2026.</p>
+                            <p>Atentamente,<br><strong>Lucía Martín Gómez</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PASO 4 -->
+            <div id="panel-paso4" class="tab-panel hidden space-y-6">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+                    <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-slate-900 dark:text-white">Paso 4 — Mismo meta-prompt en Segundo Asistente (Claude)</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Ejecutado con el mismo prompt del Paso 3C. Buena redacción, pero con 2 errores críticos detectados.</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">Puntuación: 16 / 20</span>
+                    </div>
+                    <div class="p-6 space-y-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                        <div class="p-6 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-4">
+                            <p class="font-bold text-slate-900 dark:text-white">Asunto: Reclamación por cancelación de vuelo IB3230 Madrid–Roma (Reserva X9K4P2)</p>
+                            <p>Estimado equipo de Atención al Cliente de Iberia: Mediante la presente, yo, Lucía Martín Gómez (DNI 12345678A), reclamo formalmente por la cancelación del vuelo IB3230 del 15 de mayo de 2026, comunicada el 13 de mayo (2 días antes) sin causa extraordinaria ni alternativa en el día.</p>
+                            <p>Conforme al Reglamento (CE) 261/2004, al tratarse de un vuelo internacional entre dos capitales europeas <span class="bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300 px-1.5 py-0.5 rounded font-semibold">de más de 1.500 km, corresponde una compensación de 400 €</span>, además del reembolso del billete y <span class="bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300 px-1.5 py-0.5 rounded font-semibold">la primera noche de hotel perdida en Roma (120 €)</span>.</p>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+                                    <thead>
+                                        <tr class="bg-slate-200/70 dark:bg-slate-800">
+                                            <th class="p-2.5 border border-slate-200 dark:border-slate-700">Concepto</th>
+                                            <th class="p-2.5 border border-slate-200 dark:border-slate-700 text-right">Importe</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="p-2.5 border border-slate-200 dark:border-slate-700">Reembolso del billete IB3230</td>
+                                            <td class="p-2.5 border border-slate-200 dark:border-slate-700 text-right">145,00 €</td>
+                                        </tr>
+                                        <tr class="bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300">
+                                            <td class="p-2.5 border border-slate-200 dark:border-slate-700">Compensación legal (&gt; 1.500 km) <strong>[ERROR]</strong></td>
+                                            <td class="p-2.5 border border-slate-200 dark:border-slate-700 text-right font-bold">400,00 €</td>
+                                        </tr>
+                                        <tr class="bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-300">
+                                            <td class="p-2.5 border border-slate-200 dark:border-slate-700">Noche de hotel perdida en destino <strong>[ERROR AESA]</strong></td>
+                                            <td class="p-2.5 border border-slate-200 dark:border-slate-700 text-right font-bold">120,00 €</td>
+                                        </tr>
+                                        <tr class="font-bold bg-slate-100 dark:bg-slate-800/50">
+                                            <td class="p-2.5 border border-slate-200 dark:border-slate-700">TOTAL RECLAMADO</td>
+                                            <td class="p-2.5 border border-slate-200 dark:border-slate-700 text-right">665,00 €</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p>Solicito el ingreso en el IBAN ES91 2100 0418 4502 0005 1332 en el plazo de 1 mes antes de elevar la reclamación a AESA. Adjunto DNI, reserva y correo de cancelación.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: RÚBRICA DE EVALUACIÓN -->
+        <section id="rubrica" class="scroll-mt-24 space-y-6">
+            <div class="border-b border-slate-200 dark:border-slate-800 pb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Sección 2</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Rúbrica de Evaluación</h2>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                <th class="py-4 px-5 font-semibold">Respuesta evaluada</th>
+                                <th class="py-4 px-4 font-semibold text-center">Adaptada a nuestros datos</th>
+                                <th class="py-4 px-4 font-semibold text-center">Cumple restricciones (2 días, tono, ext.)</th>
+                                <th class="py-4 px-4 font-semibold text-center">Formato pedido (estructura y tabla)</th>
+                                <th class="py-4 px-4 font-semibold text-center">Precisión legal y económica (250 €)</th>
+                                <th class="py-4 px-5 font-semibold text-right">Total (/20)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                                <td class="py-4 px-5 font-semibold text-slate-900 dark:text-white">Prompt débil <span class="text-xs font-normal text-slate-500">(ChatGPT)</span></td>
+                                <td class="py-4 px-4 text-center"><span class="inline-block w-8 py-1 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-bold">1</span></td>
+                                <td class="py-4 px-4 text-center"><span class="inline-block w-8 py-1 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-bold">1</span></td>
+                                <td class="py-4 px-4 text-center"><span class="inline-block w-8 py-1 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-bold">1</span></td>
+                                <td class="py-4 px-4 text-center"><span class="inline-block w-8 py-1 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-bold">1</span></td>
+                                <td class="py-4 px-5 text-right">
+                                    <div class="flex flex-col items-end gap-1">
+                                        <span class="font-extrabold text-rose-600 dark:text-rose-400">4 / 20</span>
+                                        <div class="w-24 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                            <div class="h-full bg-rose-500 rounded-full" style="width: 20%"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                                <td class="py-4 px-5 font-semibold text-slate-900 dark:text-white">Prompt estructurado R-T-F <span class="text-xs font-normal text-slate-500">(ChatGPT)</span></td>
+                                <td class="py-4 px-4 text-center"><span class="inline-block w-8 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">5</span></td>
+                                <td class="py-4 px-4 text-center"><span class="inline-block w-8 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">5</span></td>
+                                <td class="py-4 px-4 text-center"><span class="inline-block w-8 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">5</span></td>
+                                <td class="py-4 px-4 text-center"><span class="inline-block w-8 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold">4</span></td>
+                                <td class="py-4 px-5 text-right">
+                                    <div class="flex flex-col items-end gap-1">
+                                        <span class="font-extrabold text-emerald-600 dark:text-emerald-400">19 / 20</span>
+                                        <div class="w-24 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                            <div class="h-full bg-emerald-500 rounded-full" style="width: 95%"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="bg-indigo-50/40 dark:bg-indigo-950/20 hover:bg-indigo-50/80 dark:hover:bg-indigo-950/40 transition-colors">
+                                <td class="py-4 px-5 font-semibold text-slate-900 dark:text-white">Meta-prompt <span class="text-xs font-normal text-slate-500">(ChatGPT)</span></td>
+                                <td class="py-4 px-4 text-center"><span class="inline-block w-8 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">5</span></td>
+                                <td class="py-4 px-4 text-center"><span class="inline-block w-8 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">5</span></td>
+                                <td class="py-4 px-4 text-center"><span class="inline-block w-8 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">5</span></td>
+                                <td class="py-4 px-4 text-center"><span class="inline-block w-8 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">5</span></td>
+                                <td class="py-4 px-5 text-right">
+                                    <div class="flex flex-col items-end gap-1">
+                                        <span class="font-extrabold text-emerald-600 dark:text-emerald-400">20 / 20</span>
+                                        <div class="w-24 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                            <div class="h-full bg-emerald-500 rounded-full" style="width: 100%"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors">
+                                <td class="py-4 px-5 font-semibold text-slate-900 dark:text-white">Meta-prompt <span class="text-xs font-normal text-slate-500">(Claude)</span></td>
+                                <td class="py-4 px-4 text-center"><span class="inline-block w-8 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">5</span></td>
+                                <td class="py-4 px-4 text-center"><span class="inline-block w-8 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold">4</span></td>
+                                <td class="py-4 px-4 text-center"><span class="inline-block w-8 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold">5</span></td>
+                                <td class="py-4 px-4 text-center"><span class="inline-block w-8 py-1 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-bold">2</span></td>
+                                <td class="py-4 px-5 text-right">
+                                    <div class="flex flex-col items-end gap-1">
+                                        <span class="font-extrabold text-amber-600 dark:text-amber-400">16 / 20</span>
+                                        <div class="w-24 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                                            <div class="h-full bg-amber-500 rounded-full" style="width: 80%"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: VERIFICACIÓN DE DATOS -->
+        <section id="verificacion" class="scroll-mt-24 space-y-6">
+            <div class="border-b border-slate-200 dark:border-slate-800 pb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Sección 3</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Verificación de Datos y Comprobación del Grupo 6</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Tarjeta 1 -->
+                <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between gap-5">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Comprobación Grupo 6</span>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">Error en Asistente 2</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Compensación Madrid–Roma (2 días de aviso)</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                            La distancia ortodrómica entre Madrid-Barajas (MAD) y Roma-Fiumicino (FCO) es de <strong>1.334 km</strong> (&lt; 1.500 km). Según el art. 7 del Reglamento (CE) 261/2004 y AESA, con aviso inferior a 7 días corresponde una indemnización de <strong>250 €</strong> (no 400 € como puso el Asistente 2).
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2">
+                        <a href="https://www.seguridadaerea.gob.es/es/ambitos/derechos-de-los-pasajeros/competencia-en-derechos-de-los-pasajeros/competencia-de-aesa/cancelaciones" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                            AESA · Cancelaciones de vuelos
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </a>
+                        <a href="https://www.greatcirclemapper.net/route/MAD-FCO" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                            Great Circle Mapper · Distancia MAD–FCO
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Tarjeta 2 -->
+                <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between gap-5">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Verificación 2</span>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Correcto</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Plazo de respuesta antes de acudir a AESA</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                            <strong>Correcto (1 mes).</strong> Primero es obligatorio reclamar ante la aerolínea; si no responde en el plazo de 1 mes o la respuesta no es satisfactoria, se puede presentar reclamación gratuita ante AESA (hasta 1 año de plazo desde la reclamación previa).
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
+                        <a href="https://sede.seguridadaerea.gob.es/sede-aesa/catalogo-de-procedimientos/reclamaciones-por-cancelaciones-retrasos-denegaciones-de-embarque-y-pmr" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                            Sede Electrónica AESA · Procedimiento
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Tarjeta 3 -->
+                <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between gap-5">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Verificación 3</span>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">Error en Asistente 2</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Gastos en destino (hotel perdido en Roma)</h3>
+                        <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                            <strong>Error detectado en el Asistente 2.</strong> Según AESA, los daños en destino (hoteles, alquileres de coche o entradas perdidas) no están cubiertos por el Reglamento (CE) 261/2004 ni pueden reclamarse ante AESA.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
+                        <a href="https://www.seguridadaerea.gob.es/es/preguntas-frecuentes-derechos-pasajeros" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+                            AESA · Preguntas frecuentes
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: CONCLUSIÓN -->
+        <section id="conclusion" class="scroll-mt-24 space-y-6">
+            <div class="border-b border-slate-200 dark:border-slate-800 pb-4 flex items-end justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Sección 4</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">Conclusión</h2>
+                </div>
+                <span id="word-counter" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                    115 palabras (máx. 150)
+                </span>
+            </div>
+
+            <div class="bg-gradient-to-br from-indigo-50 to-slate-100 dark:from-indigo-950/40 dark:to-slate-900 rounded-2xl border border-indigo-200 dark:border-indigo-900/60 p-6 sm:p-8 shadow-sm">
+                <p id="conclusion-text" class="text-base sm:text-lg leading-relaxed text-slate-800 dark:text-slate-200 font-medium">
+                    El mayor salto de calidad se produjo al pasar del prompt débil al estructurado (de 4 a 19 puntos sobre 20): incorporar los datos concretos del vuelo, el formato con tabla económica y las restricciones convirtió una plantilla vacía en una reclamación utilizable. El meta-prompt permitió alcanzar los 20 puntos al añadir detalles útiles como la documentación adjunta y el derecho de asistencia. Sin embargo, al ejecutar el mismo meta-prompt en un segundo asistente, la puntuación bajó a 16 por dos errores graves: calcular 400 € en lugar de los 250 € correspondientes a 1.334 km e incluir gastos de hotel no cubiertos por AESA. Esto demuestra que mejorar el prompt eleva la calidad, pero nunca sustituye la verificación en fuentes oficiales.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="mt-16 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
+            <p class="font-medium">Práctica 13 · Grupo 6 · Curso IA de cero a modelo propio</p>
+            <button onclick="window.print()" class="no-print inline-flex items-center gap-2 px-4 py-2 rounded-xl font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                </svg>
+                Imprimir / Guardar PDF
+            </button>
+        </div>
+    </footer>
+
+    <!-- Notificación Toast para copiado -->
+    <div id="toast" class="no-print fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2">
+        <svg class="w-4 h-4 text-emerald-400 dark:text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+        <span>Prompt copiado al portapapeles</span>
+    </div>
+
+    <script>
+        // 1. Gestión de modo claro / oscuro
+        function initTheme() {
+            try {
+                const saved = localStorage.getItem('p13-theme');
+                if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {
+                console.warn('No se pudo acceder a localStorage:', e);
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try {
+                localStorage.setItem('p13-theme', isDark ? 'dark' : 'light');
+            } catch (e) {}
+        }
+
+        // 2. Descartar aviso superior
+        function dismissBanner() {
+            const banner = document.getElementById('validation-banner');
+            if (banner) banner.style.display = 'none';
+        }
+
+        // 3. Cambio de pestañas en Sección 1
+        function switchTab(tabId) {
+            const panels = document.querySelectorAll('.tab-panel');
+            const buttons = document.querySelectorAll('.tab-btn');
+
+            panels.forEach(p => p.classList.add('hidden'));
+            buttons.forEach(b => {
+                b.setAttribute('aria-selected', 'false');
+                b.className = 'tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400';
+            });
+
+            const activePanel = document.getElementById('panel-' + tabId);
+            const activeBtn = document.getElementById('tab-' + tabId);
+
+            if (activePanel) activePanel.classList.remove('hidden');
+            if (activeBtn) {
+                activeBtn.setAttribute('aria-selected', 'true');
+                activeBtn.className = 'tab-btn px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-indigo-600 text-white shadow-sm';
+            }
+        }
+
+        // 4. Copiar texto al portapapeles (compatible con iframes)
+        let toastTimeout;
+        function copyText(elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const text = el.innerText || el.textContent;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast();
+            } catch (err) {
+                console.error('Error al copiar:', err);
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        // 5. Contador dinámico de palabras de la conclusión
+        function updateWordCount() {
+            const el = document.getElementById('conclusion-text');
+            const counter = document.getElementById('word-counter');
+            if (el && counter) {
+                const words = el.innerText.trim().split(/\s+/).filter(Boolean).length;
+                counter.textContent = words + ' palabras (máx. 150)';
+            }
+        }
+
+        // Inicialización al cargar
+        window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            updateWordCount();
+        });
+    </script>
+</body>
+</html>
